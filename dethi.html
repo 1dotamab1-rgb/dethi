@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Thi trắc nghiệm Đoàn - Đội</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #eef2f7;
+  margin: 0;
+}
+
+.header {
+  background: #0d47a1;
+  color: white;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header img {
+  width: 60px;
+  margin-right: 15px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+#timer {
+  text-align: center;
+  color: red;
+  font-size: 20px;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.question {
+  margin-bottom: 20px;
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: white;
+}
+
+label {
+  display: block;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+label:hover {
+  background: #f1f7ff;
+}
+
+.submit-btn {
+  display: block;
+  margin: 20px auto;
+  padding: 14px 25px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+#result {
+  display: none;
+  margin-top: 20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Logo_%C4%90o%C3%A0n_TNCS_H%E1%BB%93_Ch%C3%AD_Minh.svg/512px-Logo_%C4%90o%C3%A0n_TNCS_H%E1%BB%93_Ch%C3%AD_Minh.svg.png">
+  <h2>THI TRẮC NGHIỆM KIẾN THỨC ĐOÀN - ĐỘI</h2>
+</div>
+
+<div class="container">
+
+<div class="input-box">
+  <input type="text" id="username" placeholder="Họ và tên">
+  <input type="text" id="unit" placeholder="Đơn vị công tác">
+</div>
+
+<div id="timer">30:00</div>
+
+<form id="quizForm"></form>
+
+<button class="submit-btn" onclick="submitQuiz()">Nộp bài</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+// TIMER
+let timeLeft = 30*60;
+const timer = setInterval(()=>{
+  let m = Math.floor(timeLeft/60);
+  let s = timeLeft%60;
+  s = s<10?"0"+s:s;
+  document.getElementById("timer").innerText = "Thời gian còn lại: "+m+":"+s;
+  timeLeft--;
+  if(timeLeft<0){
+    clearInterval(timer);
+    alert("Hết giờ!");
+    submitQuiz();
+  }
+},1000);
+
+// QUESTIONS
+const questions = [
+{q:"Đội TNTP Hồ Chí Minh thành lập ngày nào?",A:"15/5/1931",B:"15/5/1951",C:"15/5/1941",D:"15/5/1961",ans:"C"},
+{q:"Điều lệ Đội có bao nhiêu điều?",A:"15",B:"17",C:"20",D:"21",ans:"D"},
+{q:"Cự ly rộng giữa 2 đội viên?",A:"Cánh tay trái",B:"Khuỷu tay trái",C:"Cánh tay phải",D:"Khuỷu tay phải",ans:"A"},
+{q:"Đội viên có mấy quyền?",A:"2",B:"3",C:"4",D:"5",ans:"B"},
+{q:"Có bao nhiêu nghi lễ?",A:"7",B:"8",C:"9",D:"10",ans:"B"},
+{q:"Bác Hồ gửi thư thiếu nhi năm?",A:"1945",B:"1954",C:"1955",D:"1946",ans:"A"},
+{q:"Khẩu hiệu hành động mới?",A:"Vâng lời Bác",B:"Vì Tổ quốc XHCN",C:"Thi đua tốt",D:"Măng non",ans:"B"},
+{q:"Tên gọi đầu tiên?",A:"Hồng nhi",B:"Nhi đồng cứu quốc",C:"Tháng Tám",D:"TNTP",ans:"B"},
+{q:"Đội ca là bài nào?",A:"Nhanh bước",B:"Đội ta lớn",C:"Hành khúc",D:"Cùng nhau đi lên",ans:"D"},
+{q:"Phong trào kế hoạch nhỏ?",A:"1959",B:"1958",C:"1958 nhựa",D:"1976",ans:"C"},
+{q:"Đồng phục đội viên?",A:"Áo trắng xanh",B:"Áo xanh",C:"Áo trắng",D:"Tùy",ans:"C"},
+{q:"Động tác chào dùng khi?",A:"Báo cáo",B:"Chào cờ",C:"Nghi lễ",D:"a và b",ans:"D"},
+{q:"Chi đội 1 chạy về?",A:"Trái",B:"Phải",C:"Hai phía",D:"Sau",ans:"B"},
+{q:"Lễ duyệt Đội nhằm?",A:"Quan tâm",B:"Trách nhiệm",C:"Cả hai",D:"Sai",ans:"C"},
+{q:"Mục tiêu rèn luyện?",A:"5 điều Bác",B:"Con ngoan",C:"Đoàn viên",D:"Cháu ngoan",ans:"A"},
+{q:"Nguyên tắc hoạt động?",A:"Tự nguyện",B:"Tự quản",C:"Có hướng dẫn",D:"Cả 3",ans:"D"},
+{q:"Cấp hiệu chi đội trưởng?",A:"2 sao 3",B:"2 sao 1",C:"2 sao 2",D:"1 sao 2",ans:"C"},
+{q:"Thành lập tại huyện?",A:"Bảo Lâm",B:"Trùng Khánh",C:"Hòa Quảng",D:"Hà Quảng",ans:"D"},
+{q:"Thành lập chi đội cần?",A:"2",B:"3",C:"4",D:"5",ans:"C"},
+{q:"Bộ trống gồm?",A:"2 trống",B:"3 trống",C:"4 trống",D:"Tùy",ans:"B"}
+];
+
+// RENDER
+const form = document.getElementById("quizForm");
+questions.forEach((q,i)=>{
+  let html = `<div class="question"><h3>Câu ${i+1}. ${q.q}</h3>`;
+  ["A","B","C","D"].forEach(k=>{
+    html += `<label><input type="radio" name="q${i}" value="${k}"> ${k}. ${q[k]}</label>`;
+  });
+  html += "</div>";
+  form.innerHTML += html;
+});
+
+// SUBMIT
+function submitQuiz(){
+  const name = document.getElementById("username").value;
+  const unit = document.getElementById("unit").value;
+
+  if(!name || !unit){
+    alert("Nhập đầy đủ thông tin!");
+    return;
+  }
+
+  clearInterval(timer);
+
+  let score = 0;
+  let rows = "";
+
+  questions.forEach((q,i)=>{
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    const user = selected ? selected.value : "—";
+
+    let status = "";
+    let color = "";
+
+    if(user === q.ans){
+      score++;
+      status = "Đúng";
+      color = "green";
+    } else if(user === "—"){
+      status = "Chưa chọn";
+      color = "orange";
+    } else {
+      status = "Sai";
+      color = "red";
+    }
+
+    rows += `
+    <tr>
+      <td>${i+1}</td>
+      <td>${user}</td>
+      <td>${q.ans}</td>
+      <td style="color:${color};font-weight:bold;">${status}</td>
+    </tr>`;
+  });
+
+  // GỬI GOOGLE SHEETS
+  fetch("https://script.google.com/macros/s/AKfycbwXXF7dfNgMi8br5mRk2hhvtYPtNi6GBaNUDsV07uOju_uZIQjiX9J7RHyuEYFEm01n/exec", {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify({
+      name: name,
+      unit: unit,
+      score: score
+    })
+  });
+
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").innerHTML = `
+  <div style="background:white;padding:20px;border-radius:10px;">
+    <h2 style="text-align:center;color:#0d47a1;">KẾT QUẢ</h2>
+
+    <p><strong>Họ tên:</strong> ${name}</p>
+    <p><strong>Đơn vị:</strong> ${unit}</p>
+
+    <div style="text-align:center;font-size:28px;font-weight:bold;color:#2e7d32;">
+      ${score}/${questions.length} điểm
+    </div>
+
+    <table style="width:100%;border-collapse:collapse;margin-top:15px;">
+      <tr style="background:#1976d2;color:white;">
+        <th>Câu</th><th>Bạn chọn</th><th>Đáp án</th><th>Kết quả</th>
+      </tr>
+      ${rows}
+    </table>
+  </div>
+  `;
+}
+</script>
+
+</body>
+</html>
